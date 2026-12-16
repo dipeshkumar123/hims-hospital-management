@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { withTx } from "@/lib/prisma";
 import { ApiError, handle, json, requireUser } from "@/lib/api";
 import { recalcBill } from "@/lib/billing";
 
@@ -9,7 +9,7 @@ export async function DELETE(_req: Request, ctx: Ctx) {
     await requireUser(["ADMIN", "BILLING"]);
     const { id, itemId } = await ctx.params;
 
-    const bill = await prisma.$transaction(async (tx) => {
+    const bill = await withTx(async (tx) => {
       const item = await tx.billItem.findFirst({ where: { id: itemId, billId: id } });
       if (!item) throw new ApiError(404, "Bill item not found.");
 

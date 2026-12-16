@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { prisma, withTx } from "@/lib/prisma";
 import { ApiError, dayRange, handle, json, parseDate, readJson, requireUser } from "@/lib/api";
 import { appointmentCreateSchema } from "@/lib/validation";
 import { APPOINTMENT_STATUSES } from "@/lib/constants";
@@ -76,7 +76,7 @@ export async function POST(req: Request) {
       throw new ApiError(422, "Appointment time cannot be in the past.");
     }
 
-    const appointment = await prisma.$transaction(async (tx) => {
+    const appointment = await withTx(async (tx) => {
       const [patient, doctor] = await Promise.all([
         tx.patient.findUnique({ where: { id: body.patientId } }),
         tx.doctor.findUnique({ where: { id: body.doctorId } }),

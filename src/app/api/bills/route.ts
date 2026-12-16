@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { prisma, withTx } from "@/lib/prisma";
 import { ApiError, dayRange, handle, json, readJson, requireUser } from "@/lib/api";
 import { billCreateSchema } from "@/lib/validation";
 import { PAYMENT_STATUSES } from "@/lib/constants";
@@ -68,7 +68,7 @@ export async function POST(req: Request) {
     const body = billCreateSchema.parse(await readJson(req));
     const year = new Date().getFullYear();
 
-    const bill = await prisma.$transaction(async (tx) => {
+    const bill = await withTx(async (tx) => {
       const patient = await tx.patient.findUnique({ where: { id: body.patientId } });
       if (!patient) throw new ApiError(404, "Selected patient was not found.");
 

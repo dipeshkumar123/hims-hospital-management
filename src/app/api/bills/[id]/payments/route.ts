@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { withTx } from "@/lib/prisma";
 import { ApiError, handle, json, parseDate, readJson, requireUser } from "@/lib/api";
 import { paymentSchema } from "@/lib/validation";
 import { recalcBill } from "@/lib/billing";
@@ -15,7 +15,7 @@ export async function POST(req: Request, ctx: Ctx) {
     const amount = round2(body.amount);
     const paidAt = body.paidAt ? parseDate(body.paidAt, "Payment date") : new Date();
 
-    const bill = await prisma.$transaction(async (tx) => {
+    const bill = await withTx(async (tx) => {
       const existing = await tx.bill.findUnique({ where: { id } });
       if (!existing) throw new ApiError(404, "Bill not found.");
 

@@ -49,3 +49,6 @@ next-env.d.ts
 
 # assignment brief (company document, not part of the source)
 *.pdf
+
+.vercel
+.env*

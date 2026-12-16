@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { prisma, withTx } from "@/lib/prisma";
 import { ApiError, handle, json, readJson, requireUser } from "@/lib/api";
 import { appointmentUpdateSchema } from "@/lib/validation";
 import { logAudit } from "@/lib/audit";
@@ -43,7 +43,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
     const { id } = await ctx.params;
     const body = appointmentUpdateSchema.parse(await readJson(req));
 
-    const appointment = await prisma.$transaction(async (tx) => {
+    const appointment = await withTx(async (tx) => {
       const existing = await tx.appointment.findUnique({ where: { id } });
       if (!existing) throw new ApiError(404, "Appointment not found.");
 

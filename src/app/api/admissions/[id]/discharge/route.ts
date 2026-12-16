@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { withTx } from "@/lib/prisma";
 import { ApiError, handle, json, parseDate, readJson, requireUser } from "@/lib/api";
 import { dischargeSchema } from "@/lib/validation";
 import { logAudit } from "@/lib/audit";
@@ -21,7 +21,7 @@ export async function POST(req: Request, ctx: Ctx) {
     const body = dischargeSchema.parse(await readJson(req));
     const dischargeAt = body.dischargeAt ? parseDate(body.dischargeAt, "Discharge time") : new Date();
 
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await withTx(async (tx) => {
       const admission = await tx.admission.findUnique({
         where: { id },
         include: {

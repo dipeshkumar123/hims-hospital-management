@@ -14,7 +14,8 @@ All data is fictional demo data. This project is for evaluation only and must no
 
 | Item | URL |
 | --- | --- |
-| Frontend + API (single Next.js deployment) | _Add deployed URL after deployment — see [Deployment](#11-deployment)_ |
+| **Live application** (frontend + API) | **https://hims-hospital-management-one.vercel.app** |
+| Source code (GitHub) | https://github.com/dipeshkumar123/hims-hospital-management |
 | Local URL | `http://localhost:3000` |
 
 > The app is a single Next.js application: the React UI and the REST API (`/api/*`) are served from the same deployment, so one public URL covers both frontend and backend.
@@ -59,7 +60,7 @@ The login page has one-click demo account buttons that fill the email and passwo
 | Styling | **Tailwind CSS v4** | Responsive layout (desktop / tablet / mobile) without a heavy UI kit |
 | Icons | `lucide-react` | Small, consistent icon set |
 | Backend | **Next.js Route Handlers** (`src/app/api/**`) | REST API with clear separation from UI code |
-| Database | **Prisma ORM + SQLite** (local default) | Zero-setup local database; one-line switch to PostgreSQL for cloud deployment |
+| Database | **Prisma ORM + PostgreSQL** (Supabase free tier) | Relational integrity, transactions and a managed cloud database for the live deployment |
 | Auth | `jose` (HS256 JWT in `httpOnly` cookie) + `bcryptjs` | Stateless sessions, passwords never stored in plain text |
 | Validation | `zod` on every API input | Consistent 422 responses with field-level errors |
 | Tooling | ESLint, TypeScript strict mode, `tsx` for seed script | Clean build and lint |
@@ -114,6 +115,7 @@ The seed data already contains active admissions with unpaid/partially paid bill
 
 - Node.js 20+ (tested on Node 22)
 - npm
+- A PostgreSQL database (the deployed app uses a free Supabase project; any PostgreSQL 15+ works, e.g. Neon, Railway, or a local Postgres)
 
 ### Steps
 
@@ -123,10 +125,12 @@ npm install
 
 # 2. Create your environment file
 cp .env.example .env
-#    Then set AUTH_SECRET to a long random string, e.g.:
+#    Set DATABASE_URL to your PostgreSQL connection string, e.g.
+#    DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/postgres?schema=public"
+#    Set AUTH_SECRET to a long random string, e.g.:
 #    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
-# 3. Create the SQLite database and load demo data
+# 3. Create the tables and load demo data
 npm run db:reset
 
 # 4. Start the development server
@@ -159,7 +163,7 @@ npm run start
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `DATABASE_URL` | Yes | SQLite: `file:./dev.db` (default). PostgreSQL: `postgresql://USER:PASSWORD@HOST:5432/DB?schema=public` |
+| `DATABASE_URL` | Yes | PostgreSQL connection string, e.g. `postgresql://USER:PASSWORD@HOST:5432/postgres?schema=public`. For serverless hosting behind a pooler use the transaction pooler URL with `?pgbouncer=true&connection_limit=1` |
 | `AUTH_SECRET` | Yes | Long random string used to sign session JWTs (min 16 chars) |
 
 `.env.example` contains placeholder names only. `.env` is git-ignored.
@@ -243,42 +247,40 @@ Status codes used: `200`, `201`, `400`, `401`, `403`, `404`, `409` (conflict / b
 
 ## 11. Deployment
 
-The app is a standard Next.js project and can be deployed to Vercel, Render, Railway, Fly.io or any Node host.
+The live app is deployed on **Vercel** with a **Supabase PostgreSQL** database (both free tier).
 
-### Option A — Vercel + PostgreSQL (recommended, free tier)
+| Part | Service | Notes |
+| --- | --- | --- |
+| App (UI + API) | Vercel | Project `hims-hospital-management`, region `bom1` (Mumbai) via `vercel.json`, close to the database |
+| Database | Supabase PostgreSQL 17 | Region `ap-south-1` (Mumbai); schema pushed with `prisma db push`; demo data loaded with `npm run db:seed` |
 
-Vercel's serverless filesystem is read-only, so use a hosted PostgreSQL database (Supabase, Neon, Railway, etc.).
+Environment variables set in Vercel (Production):
 
-1. Create a PostgreSQL database and copy its connection string.
-2. In `prisma/schema.prisma`, change the datasource provider:
-   ```prisma
-   datasource db {
-     provider = "postgresql"
-     url      = env("DATABASE_URL")
-   }
-   ```
-3. Push the schema and seed demo data from your machine (with `DATABASE_URL` pointing to the cloud database):
+- `DATABASE_URL` — Supabase **transaction pooler** URL on port 6543 with `?pgbouncer=true&connection_limit=1`
+- `AUTH_SECRET` — long random string for signing session JWTs
+
+Deploying your own copy:
+
+1. Create a PostgreSQL database (Supabase, Neon, Railway, etc.) and copy its connection string.
+2. From your machine, with `DATABASE_URL` pointing at that database:
    ```bash
    npx prisma db push
    npm run db:seed
    ```
-4. Import the repository in Vercel and set environment variables:
-   - `DATABASE_URL` = PostgreSQL connection string
-   - `AUTH_SECRET` = long random string
-5. Deploy. `npm run build` runs `prisma generate && next build`; `postinstall` also generates the Prisma client.
+3. Import the repository in Vercel (or run `vercel --prod` with the Vercel CLI) and set `DATABASE_URL` and `AUTH_SECRET` in the project's environment variables.
+4. `npm run build` runs `prisma generate && next build`; `postinstall` also generates the Prisma client.
+5. Keep the function region close to the database (this project uses `bom1` in `vercel.json`). Interactive transactions use a 30-second timeout (`withTx` in `src/lib/prisma.ts`) to tolerate serverless latency.
 6. Open the deployed URL and sign in with the demo accounts.
 
-### Option B — Render / Railway with SQLite + persistent disk
-
-Keep `provider = "sqlite"`, set `DATABASE_URL="file:/data/hims.db"`, attach a persistent disk mounted at `/data`, run `npx prisma db push && npm run db:seed` once, and start with `npm run start`.
+> **SQLite alternative:** the schema uses `provider = "postgresql"`. To run fully offline with SQLite, change the provider in `prisma/schema.prisma` to `sqlite`, set `DATABASE_URL="file:./dev.db"`, and run `npm run db:reset`.
 
 ### Deployment checklist
 
-- [ ] `DATABASE_URL` and `AUTH_SECRET` set in the hosting dashboard
-- [ ] Schema pushed and demo data seeded on the production database
-- [ ] Public URL opens the login page and all six demo accounts work
-- [ ] Full 8-step workflow tested on the deployed URL
-- [ ] README updated with the live URL
+- [x] `DATABASE_URL` and `AUTH_SECRET` set in the hosting dashboard
+- [x] Schema pushed and demo data seeded on the production database
+- [x] Public URL opens the login page and all six demo accounts work
+- [x] Full 8-step workflow tested on the deployed URL
+- [x] README updated with the live URL
 
 ---
 
@@ -290,7 +292,7 @@ Keep `provider = "sqlite"`, set `DATABASE_URL="file:/data/hims.db"`, attach a pe
 - **Appointment slots** are 30-minute slots from 09:00 to 17:30 in the UI; the API accepts any future datetime and enforces conflicts on exact timestamps. Doctor availability text is informational and not used to block bookings.
 - **Discharge with no bill** is blocked (a bill must exist first). This keeps the "final bill before discharge" rule strict.
 - **Logout** clears the session cookie; the stateless JWT itself remains valid until its 12-hour expiry (no server-side token blacklist).
-- **SQLite** is used for local development. For serverless hosting, switch to PostgreSQL as described above.
+- **PostgreSQL** is used for both local development and the live deployment (Supabase). For a fully offline setup, switch the Prisma provider to SQLite as noted in section 11.
 - **No real patient data** is included; all names, phone numbers and clinical notes are fictional.
 - Not implemented (out of MVP scope): password reset / user management UI, email/SMS notifications, lab order workflow, pharmacy inventory, PDF export (browser print is supported for bills), multi-tenancy.
 
@@ -363,7 +365,7 @@ As required by the assignment brief:
 | Deliverable | Where |
 | --- | --- |
 | 1. Source code | This repository (frontend + API + Prisma schema + seed script) |
-| 2. Live application | Deployed URL (see section 1 after deployment) |
+| 2. Live application | https://hims-hospital-management-one.vercel.app |
 | 3. Reviewer login | Six demo accounts in section 1 (password `Demo@1234`) |
 | 4. README | This file |
 | 5. Database setup | `npm run db:reset` (schema + seed) |

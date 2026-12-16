@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { prisma, withTx } from "@/lib/prisma";
 import { ApiError, handle, json, readJson, requireUser } from "@/lib/api";
 import { billUpdateSchema } from "@/lib/validation";
 import { recalcBill } from "@/lib/billing";
@@ -42,7 +42,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
     const { id } = await ctx.params;
     const body = billUpdateSchema.parse(await readJson(req));
 
-    const bill = await prisma.$transaction(async (tx) => {
+    const bill = await withTx(async (tx) => {
       const existing = await tx.bill.findUnique({ where: { id } });
       if (!existing) throw new ApiError(404, "Bill not found.");
 

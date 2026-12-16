@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { prisma, withTx } from "@/lib/prisma";
 import { handle, json, readJson, requireUser } from "@/lib/api";
 import { patientSchema } from "@/lib/validation";
 import { logAudit } from "@/lib/audit";
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
     const body = patientSchema.parse(await readJson(req));
     const year = new Date().getFullYear();
 
-    const patient = await prisma.$transaction(async (tx) => {
+    const patient = await withTx(async (tx) => {
       const counter = await tx.counter.upsert({
         where: { key: `uhid-${year}` },
         create: { key: `uhid-${year}`, value: 1 },

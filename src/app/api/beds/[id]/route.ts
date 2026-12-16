@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { withTx } from "@/lib/prisma";
 import { ApiError, handle, json, readJson, requireUser } from "@/lib/api";
 import { bedUpdateSchema } from "@/lib/validation";
 import { logAudit } from "@/lib/audit";
@@ -11,7 +11,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
     const { id } = await ctx.params;
     const body = bedUpdateSchema.parse(await readJson(req));
 
-    const bed = await prisma.$transaction(async (tx) => {
+    const bed = await withTx(async (tx) => {
       const existing = await tx.bed.findUnique({ where: { id } });
       if (!existing) throw new ApiError(404, "Bed not found.");
 

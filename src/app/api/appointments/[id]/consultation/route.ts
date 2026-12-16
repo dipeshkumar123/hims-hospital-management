@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { withTx } from "@/lib/prisma";
 import { ApiError, handle, json, readJson, requireUser } from "@/lib/api";
 import { consultationSchema } from "@/lib/validation";
 import { logAudit } from "@/lib/audit";
@@ -12,7 +12,7 @@ export async function POST(req: Request, ctx: Ctx) {
     const { id } = await ctx.params;
     const body = consultationSchema.parse(await readJson(req));
 
-    const result = await prisma.$transaction(async (tx) => {
+    const result = await withTx(async (tx) => {
       const appointment = await tx.appointment.findUnique({
         where: { id },
         include: { doctor: { select: { name: true } }, patient: { select: { uhid: true } } },

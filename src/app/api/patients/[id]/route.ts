@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { prisma, withTx } from "@/lib/prisma";
 import { ApiError, handle, json, readJson, requireUser } from "@/lib/api";
 import { patientSchema } from "@/lib/validation";
 import { logAudit } from "@/lib/audit";
@@ -55,7 +55,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
     const existing = await prisma.patient.findUnique({ where: { id } });
     if (!existing) throw new ApiError(404, "Patient not found.");
 
-    const patient = await prisma.$transaction(async (tx) => {
+    const patient = await withTx(async (tx) => {
       const updated = await tx.patient.update({
         where: { id },
         data: {

@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { prisma, withTx } from "@/lib/prisma";
 import { ApiError, dayRange, handle, json, parseDate, readJson, requireUser } from "@/lib/api";
 import { admissionSchema } from "@/lib/validation";
 import { ADMISSION_STATUSES } from "@/lib/constants";
@@ -63,7 +63,7 @@ export async function POST(req: Request) {
       throw new ApiError(422, "Admission time cannot be in the future.");
     }
 
-    const admission = await prisma.$transaction(async (tx) => {
+    const admission = await withTx(async (tx) => {
       const [patient, doctor, bed] = await Promise.all([
         tx.patient.findUnique({ where: { id: body.patientId } }),
         tx.doctor.findUnique({ where: { id: body.doctorId } }),

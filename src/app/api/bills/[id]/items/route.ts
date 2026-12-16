@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { withTx } from "@/lib/prisma";
 import { ApiError, handle, json, readJson, requireUser } from "@/lib/api";
 import { billItemSchema } from "@/lib/validation";
 import { recalcBill } from "@/lib/billing";
@@ -17,7 +17,7 @@ export async function POST(req: Request, ctx: Ctx) {
       throw new ApiError(403, "Lab users can only add lab charges.");
     }
 
-    const bill = await prisma.$transaction(async (tx) => {
+    const bill = await withTx(async (tx) => {
       const existing = await tx.bill.findUnique({ where: { id } });
       if (!existing) throw new ApiError(404, "Bill not found.");
 
