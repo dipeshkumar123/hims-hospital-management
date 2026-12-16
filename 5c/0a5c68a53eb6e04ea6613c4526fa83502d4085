@@ -1,0 +1,8 @@
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "autter_version": "2.2.1",
+  "base_commit_sha": "5c0a5c68a53eb6e04ea6613c4526fa83502d4085",
+  "branch": "master",
+  "prompts": {}
+}
