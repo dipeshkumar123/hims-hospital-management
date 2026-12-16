@@ -1,0 +1,446 @@
+{
+  "info": {
+    "_postman_id": "a7f3c1d2-4b6e-4f8a-9c1d-2e3f4a5b6c7d",
+    "name": "Aarogya HIMS API",
+    "description": "Postman collection for the HIMS 48-hour assignment.\n\nHow to use:\n1. Set the collection variable `baseUrl` (default http://localhost:3000).\n2. Run Auth > Login (Admin). Postman stores the session cookie automatically.\n3. Run the requests in order to walk through the full workflow.\n\nDemo password for all accounts: Demo@1234",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "patientId", "value": "" },
+    { "key": "doctorId", "value": "" },
+    { "key": "appointmentId", "value": "" },
+    { "key": "bedId", "value": "" },
+    { "key": "admissionId", "value": "" },
+    { "key": "billId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@hims.demo\",\n  \"password\": \"Demo@1234\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Login (Reception)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"reception@hims.demo\",\n  \"password\": \"Demo@1234\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Login (Doctor)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"doctor@hims.demo\",\n  \"password\": \"Demo@1234\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Login (Billing)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"billing@hims.demo\",\n  \"password\": \"Demo@1234\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Current user",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me"] }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/api/auth/logout", "host": ["{{baseUrl}}"], "path": ["api", "auth", "logout"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Patients",
+      "item": [
+        {
+          "name": "List / search patients",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/patients?q=",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "patients"],
+              "query": [{ "key": "q", "value": "" }]
+            }
+          }
+        },
+        {
+          "name": "Register patient",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.patient && json.patient.id) { pm.collectionVariables.set('patientId', json.patient.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Rahul Test Patient\",\n  \"dateOfBirth\": \"1995-05-10\",\n  \"gender\": \"MALE\",\n  \"phone\": \"9876543210\",\n  \"email\": \"\",\n  \"address\": \"101 Test Street, Pune 411001\",\n  \"emergencyContactName\": \"Meena Test\",\n  \"emergencyContactPhone\": \"9820000001\",\n  \"bloodGroup\": \"O+\",\n  \"allergies\": \"\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/patients", "host": ["{{baseUrl}}"], "path": ["api", "patients"] }
+          }
+        },
+        {
+          "name": "Get patient profile",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/patients/{{patientId}}", "host": ["{{baseUrl}}"], "path": ["api", "patients", "{{patientId}}"] }
+          }
+        },
+        {
+          "name": "Update patient",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Rahul Test Patient\",\n  \"dateOfBirth\": \"1995-05-10\",\n  \"gender\": \"MALE\",\n  \"phone\": \"9876543210\",\n  \"email\": \"rahul.test@example.com\",\n  \"address\": \"101 Test Street, Pune 411001\",\n  \"emergencyContactName\": \"Meena Test\",\n  \"emergencyContactPhone\": \"9820000001\",\n  \"bloodGroup\": \"O+\",\n  \"allergies\": \"None\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/patients/{{patientId}}", "host": ["{{baseUrl}}"], "path": ["api", "patients", "{{patientId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Doctors",
+      "item": [
+        {
+          "name": "List doctors",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.doctors && json.doctors.length) { pm.collectionVariables.set('doctorId', json.doctors[0].id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/doctors", "host": ["{{baseUrl}}"], "path": ["api", "doctors"] }
+          }
+        },
+        {
+          "name": "Create doctor (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Test Doctor\",\n  \"department\": \"Dermatology\",\n  \"speciality\": \"Consultant Dermatologist\",\n  \"phone\": \"9820011999\",\n  \"email\": \"test.doctor@hims.demo\",\n  \"availability\": \"Mon–Fri, 10:00 AM – 2:00 PM\",\n  \"consultationFee\": 800,\n  \"active\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/doctors", "host": ["{{baseUrl}}"], "path": ["api", "doctors"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Appointments & Consultation",
+      "item": [
+        {
+          "name": "List appointments (today)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/appointments?date=2026-12-16",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "appointments"],
+              "query": [{ "key": "date", "value": "2026-12-16" }]
+            }
+          }
+        },
+        {
+          "name": "Book appointment (Reception)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.appointment && json.appointment.id) { pm.collectionVariables.set('appointmentId', json.appointment.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"doctorId\": \"{{doctorId}}\",\n  \"scheduledAt\": \"2026-12-25T10:30:00\",\n  \"reason\": \"Fever and sore throat\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/appointments", "host": ["{{baseUrl}}"], "path": ["api", "appointments"] }
+          }
+        },
+        {
+          "name": "Get appointment",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/appointments/{{appointmentId}}", "host": ["{{baseUrl}}"], "path": ["api", "appointments", "{{appointmentId}}"] }
+          }
+        },
+        {
+          "name": "Check in appointment (Reception)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"CHECKED_IN\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/appointments/{{appointmentId}}", "host": ["{{baseUrl}}"], "path": ["api", "appointments", "{{appointmentId}}"] }
+          }
+        },
+        {
+          "name": "Save consultation (Doctor)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"symptoms\": \"Fever 100F and sore throat for 2 days\",\n  \"diagnosis\": \"Acute pharyngitis\",\n  \"notes\": \"Throat congested, chest clear\",\n  \"advice\": \"Warm fluids, rest\",\n  \"vitals\": { \"bp\": \"120/80\", \"pulse\": \"84\", \"temp\": \"100.1\", \"spo2\": \"98\", \"weight\": \"70\" },\n  \"prescription\": [\n    { \"medicine\": \"Paracetamol 500 mg\", \"dosage\": \"1 tablet\", \"frequency\": \"Thrice daily\", \"duration\": \"3 days\" }\n  ]\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/appointments/{{appointmentId}}/consultation", "host": ["{{baseUrl}}"], "path": ["api", "appointments", "{{appointmentId}}", "consultation"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wards, Beds & Admissions",
+      "item": [
+        {
+          "name": "List wards with beds",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/wards", "host": ["{{baseUrl}}"], "path": ["api", "wards"] }
+          }
+        },
+        {
+          "name": "List available beds",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.beds && json.beds.length) { pm.collectionVariables.set('bedId', json.beds[json.beds.length - 1].id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/beds?status=AVAILABLE",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "beds"],
+              "query": [{ "key": "status", "value": "AVAILABLE" }]
+            }
+          }
+        },
+        {
+          "name": "Admit patient (Reception)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.admission && json.admission.id) { pm.collectionVariables.set('admissionId', json.admission.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"doctorId\": \"{{doctorId}}\",\n  \"department\": \"General Medicine\",\n  \"bedId\": \"{{bedId}}\",\n  \"reason\": \"Observation for persistent fever\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/admissions", "host": ["{{baseUrl}}"], "path": ["api", "admissions"] }
+          }
+        },
+        {
+          "name": "Get admission",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/admissions/{{admissionId}}", "host": ["{{baseUrl}}"], "path": ["api", "admissions", "{{admissionId}}"] }
+          }
+        },
+        {
+          "name": "Change bed status (Nurse/Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"CLEANING\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/beds/{{bedId}}", "host": ["{{baseUrl}}"], "path": ["api", "beds", "{{bedId}}"] }
+          }
+        },
+        {
+          "name": "Discharge (blocked with dues)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"diagnosis\": \"Acute pharyngitis — resolved\",\n  \"summary\": \"Patient observed for fever, treated with antipyretics and supportive care. Stable at discharge.\",\n  \"advice\": \"Warm fluids, rest, review if fever persists.\",\n  \"override\": false,\n  \"overrideReason\": \"\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/admissions/{{admissionId}}/discharge", "host": ["{{baseUrl}}"], "path": ["api", "admissions", "{{admissionId}}", "discharge"] }
+          }
+        },
+        {
+          "name": "Discharge with Admin override",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"diagnosis\": \"Acute pharyngitis — resolved\",\n  \"summary\": \"Patient observed for fever, treated with antipyretics and supportive care. Stable at discharge.\",\n  \"advice\": \"Warm fluids, rest, review if fever persists.\",\n  \"override\": true,\n  \"overrideReason\": \"Balance approved as charity write-off by Admin\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/admissions/{{admissionId}}/discharge", "host": ["{{baseUrl}}"], "path": ["api", "admissions", "{{admissionId}}", "discharge"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Billing & Payments",
+      "item": [
+        {
+          "name": "List bills",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/bills", "host": ["{{baseUrl}}"], "path": ["api", "bills"] }
+          }
+        },
+        {
+          "name": "Create IPD bill (Billing)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.bill && json.bill.id) { pm.collectionVariables.set('billId', json.bill.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"admissionId\": \"{{admissionId}}\",\n  \"discountPercent\": 10,\n  \"taxPercent\": 5,\n  \"notes\": \"\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/bills", "host": ["{{baseUrl}}"], "path": ["api", "bills"] }
+          }
+        },
+        {
+          "name": "Add charge line (Billing)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"PROCEDURE\",\n  \"description\": \"Nebulisation therapy\",\n  \"quantity\": 2,\n  \"unitPrice\": 750\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/bills/{{billId}}/items", "host": ["{{baseUrl}}"], "path": ["api", "bills", "{{billId}}", "items"] }
+          }
+        },
+        {
+          "name": "Update discount & tax (Billing)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"discountPercent\": 5,\n  \"taxPercent\": 5\n}" },
+            "url": { "raw": "{{baseUrl}}/api/bills/{{billId}}", "host": ["{{baseUrl}}"], "path": ["api", "bills", "{{billId}}"] }
+          }
+        },
+        {
+          "name": "Record partial payment (Billing)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 1000,\n  \"mode\": \"UPI\",\n  \"reference\": \"UPI-TEST-001\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/bills/{{billId}}/payments", "host": ["{{baseUrl}}"], "path": ["api", "bills", "{{billId}}", "payments"] }
+          }
+        },
+        {
+          "name": "Get bill",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/bills/{{billId}}", "host": ["{{baseUrl}}"], "path": ["api", "bills", "{{billId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard & Audit",
+      "item": [
+        {
+          "name": "Dashboard summary",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/dashboard", "host": ["{{baseUrl}}"], "path": ["api", "dashboard"] }
+          }
+        },
+        {
+          "name": "Audit logs (Admin)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/audit-logs", "host": ["{{baseUrl}}"], "path": ["api", "audit-logs"] }
+          }
+        }
+      ]
+    }
+  ]
+}
